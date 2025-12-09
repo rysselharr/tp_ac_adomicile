@@ -82,7 +82,29 @@ def nombre_occurrences(values_list):
 # Objectif : réduire la complexité de O(n²) → O(n)
 #############################################################################################################################
 
-# def nombre_occurrences_ameliore(values_list):
+def nombre_occurrences_ameliore(values_list):
+    iterations = 0
+    start_time = time.time()
+    occurrences = dict()
+    
+    # Parcourt la liste une seule fois - O(n)
+    for value in values_list:
+        iterations += 1
+        if value in occurrences:
+            occurrences[value] += 1
+        else:
+            occurrences[value] = 1
+    
+    end_time = time.time()
+    
+    # Affichage des résultats
+    print(f"\n COMPTAGE AMÉLIORÉ TERMINÉ")
+    print(f"Durée : {end_time - start_time:.5f} secondes")
+    print(f" Nombre d'itérations : {iterations}")
+    print(f" Complexité : O(n) = O({len(values_list)})")
+    print(f" Valeurs uniques trouvées : {len(occurrences)}")
+    
+    return occurrences
 
 
 #############################################################################################################################
@@ -140,7 +162,63 @@ def selection_sort(liste):
 # - intègre un chronomètre
 #############################################################################################################################
 
-# def merge_sort():
+def merge_sort(tab):
+    # Variable pour compter les itérations
+    iterations = 0
+    
+    # Fonction pour fusionner deux sous-tableaux triés
+    def fusion(gauche, droite):
+        nonlocal iterations
+        resultat = []
+        i = j = 0
+        
+        # Fusionner tant qu'il reste des éléments dans les deux tableaux
+        while i < len(gauche) and j < len(droite):
+            iterations += 1  # Compter une comparaison
+            if gauche[i] <= droite[j]:
+                resultat.append(gauche[i])
+                i += 1
+            else:
+                resultat.append(droite[j])
+                j += 1
+        
+        # Ajouter les éléments restants
+        resultat.extend(gauche[i:])
+        resultat.extend(droite[j:])
+        
+        return resultat
+    
+    # Fonction récursive principale
+    def tri_fusion_recursif(arr):
+        if len(arr) <= 1:
+            return arr
+        
+        # Diviser le tableau en deux moitiés
+        milieu = len(arr) // 2
+        gauche = tri_fusion_recursif(arr[:milieu])
+        droite = tri_fusion_recursif(arr[milieu:])
+        
+        # Fusionner les deux moitiés triées
+        return fusion(gauche, droite)
+    
+    # Démarrer le chronomètre
+    debut = time.time()
+    
+    # Faire une copie pour ne pas modifier l'original
+    tableau_trie = tri_fusion_recursif(tab.copy())
+    
+    # Arrêter le chronomètre
+    fin = time.time()
+    temps_ecoule = fin - debut
+    
+    # Afficher les résultats
+    print(f"\n--- 📊 Résultat du Tri par fusion ---")
+    print(f"Nombre d'itérations (comparaisons) : {iterations}")
+    print(f"Temps écoulé : {temps_ecoule:.6f} secondes")
+    print(f"Complexité temporelle : O(n log n)")
+    print(f"10 premiers éléments triés : {tableau_trie[:10]}")
+    
+    return tableau_trie, iterations, temps_ecoule
 
 
 #############################################################################################################################
@@ -149,7 +227,19 @@ def selection_sort(liste):
 # un fichier nommé valeurs_aleatoires_tries.txt
 #############################################################################################################################
 
-# def write_to_file():
+def write_to_file(tab):
+    # Ouvrir le fichier en mode écriture
+    file = open('valeurs_aleatoires_tries.txt', 'w')
+    
+    # Écrire chaque valeur du tableau
+    for valeur in tab:
+        file.write(str(valeur) + '\n')
+    
+    # Fermer le fichier
+    file.close()
+    
+    print(f"\n✅ Fichier 'valeurs_aleatoires_tries.txt' créé")
+    print(f"📊 {len(tab)} valeurs sauvegardées")
 
 
 #############################################################################################################################
@@ -165,21 +255,25 @@ print('Valeurs lues :', valeurs_aleatoires_list[:10], '...')
 print('Longueur de la liste (n) :', n)
 
 # 2. & 3. Comptage des occurrences (O(n²))
+print("\n    Comptage O(n²)    ")
 occurrences_on2 = nombre_occurrences(valeurs_aleatoires_list)
 # print("Occurrences (O(n²)) :", occurrences_on2)
 
 # 4. Comptage des occurrences amélioré (O(n))
-# occurrences_on = nombre_occurrences_ameliore(valeurs_aleatoires_list)
-# print("Occurrences (O(n)) :", occurrences_on)
+print("\n=== Comptage O(n) ===")
+occurrences_on = nombre_occurrences_ameliore(valeurs_aleatoires_list)
 
 # 5. Tri par sélection (Selection Sort)
-# sorted_selection = selection_sort()
+print("\n=== Tri par sélection ===")
+sorted_selection = selection_sort(valeurs_aleatoires_list.copy())
 
 # 6. Tri par fusion (Merge Sort)
-# sorted_merge = merge_sort()
+print("\n=== Tri par fusion ===")
+sorted_merge = merge_sort(valeurs_aleatoires_list)
 
 # 7. Sauvegarde du tableau trié
-# write_to_file()
+print("\n=== Sauvegarde ===")
+write_to_file(sorted_merge[0])
 
 
 
